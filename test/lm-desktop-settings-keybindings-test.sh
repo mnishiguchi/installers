@@ -3,6 +3,11 @@ set -Eeuo pipefail
 IFS=$'\n\t'
 
 source_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+# The managed Rofi binding is intentionally a single shortcut.
+awk '
+  /^\[/ { rofi = ($0 == "[desktop/keybindings/custom-keybindings/custom0]") }
+  rofi && /^binding=/ { print }
+' "$source_root/manifests/desktop/cinnamon.dconf" | grep -Fx "binding=['<Super>space']" >/dev/null
 scratch="$(mktemp -d "${TMPDIR:-/tmp}/lm-desktop-keybindings-test.XXXXXX")"
 trap 'rm -rf -- "$scratch"' EXIT
 
@@ -48,11 +53,12 @@ cat > "$MOCK_KEYBINDINGS" <<DConf
 [/]
 custom-list=['custom0']
 [custom-keybindings/custom0]
-binding=['<Alt>space', '<Super>space', '<Super>a']
+binding=['<Super>space']
 command='$HOME/.local/bin/rofi-combi-menu'
-name='Rofi Launcher'
+name='rofi-combi-menu'
 [wm]
 activate-window-menu=@as []
+switch-input-source=['XF86Keyboard']
 DConf
 
 cat > "$mock/dconf" <<'MOCK'
@@ -101,8 +107,9 @@ cmp "$snapshot" "$scratch/before-check"
 
 # Capture updates only desktop/keybindings and normalizes the home directory.
 "$script" capture-keybindings > "$scratch/capture-output"
-grep -F "name='Rofi Launcher'" "$snapshot" >/dev/null
-grep -F "binding=['<Alt>space', '<Super>space', '<Super>a']" "$snapshot" >/dev/null
+grep -F "name='rofi-combi-menu'" "$snapshot" >/dev/null
+grep -F "binding=['<Super>space']" "$snapshot" >/dev/null
+grep -F "switch-input-source=['XF86Keyboard']" "$snapshot" >/dev/null
 grep -F "command='@HOME@/.local/bin/rofi-combi-menu'" "$snapshot" >/dev/null
 "$script" check-keybindings >/dev/null
 
@@ -125,9 +132,10 @@ custom-list=['custom0']
 [custom-keybindings/custom0]
 binding=['<Super>a']
 command='$HOME/.local/bin/rofi-combi-menu'
-name='Rofi Launcher'
+name='rofi-combi-menu'
 [wm]
 activate-window-menu=@as []
+switch-input-source=['XF86Keyboard']
 DConf
 cp "$snapshot" "$scratch/before-drift-check"
 expect_status 1 "$script" check-keybindings

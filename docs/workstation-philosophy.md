@@ -26,7 +26,7 @@ Use the most appropriate implementation for each platform while maintaining fami
 
 | Function | LMDE / Cinnamon | Fedora Asahi / KDE | macOS |
 | --- | --- | --- | --- |
-| Application launcher | Rofi | KRunner | Spotlight |
+| Application launcher | Rofi (Super+Space) | KRunner (Super+Space) | Spotlight |
 | Clipboard history | CopyQ | Klipper (under evaluation) | CopyQ |
 | Screenshots | Existing setup | Spectacle | Native screenshot tool |
 | File manager | Nemo | Dolphin | Finder |

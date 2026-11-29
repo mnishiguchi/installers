@@ -31,3 +31,11 @@ refuses to overwrite the snapshot if the live dconf subtree is empty or
 verification fails. Review `git diff -- manifests/desktop/cinnamon.dconf`
 before committing. `check-keybindings` is read-only and exits nonzero when the
 tracked keybindings differ from the current desktop.
+
+## Launcher
+
+`cinnamon.dconf` manages Super+Space as the sole Rofi launcher binding and
+retains XF86Keyboard for switching keyboard layouts. The five files in
+`launcher-actions/` are separately installed by `cinnamon/launcher-actions.sh`
+from the repository root. They are not captured from the live application
+directory. See [LMDE launcher setup](../../docs/lmde-launcher.md).

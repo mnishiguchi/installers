@@ -11,6 +11,7 @@ Personal guides for installing, restoring, and maintaining the workstation.
 - [KDE Compact Stats panel monitor](kde-panel-stats.md)
 - [KDE clipboard and snippets evaluation](kde-clipboard-evaluation.md)
 - [LMDE 7 clean installation](lmde-clean-install.md)
+- [LMDE launcher shortcuts and power actions](lmde-launcher.md)
 - [NetworkManager connection backup and restore](networkmanager-connections.md)
 - [Browser extensions](browser-extensions.md)
 - [Minimal Brave settings](browser-settings.md)

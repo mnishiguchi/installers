@@ -94,6 +94,10 @@ Before reconnecting the backup drive or restoring personal configuration, log
 in to the rebooted system and verify that the desktop, file manager, terminal,
 browser, keyboard input, and managed shortcuts work normally.
 
+Check Super+Space opens Rofi and the power actions appear in its application
+search. See [LMDE launcher setup](lmde-launcher.md) for targeted changes and
+safe verification.
+
 Resolve any problems before restoring application configuration so bootstrap
 issues can be distinguished from restored user state.
 

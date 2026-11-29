@@ -612,7 +612,11 @@ section_desktop() {
     if ! run_script "$SCRIPT_DIR/lm-desktop-settings.sh" check; then
       mark_drift "desktop settings differ from the managed snapshot"
     fi
+    if ! run_script "$SCRIPT_DIR/cinnamon/launcher-actions.sh" --check; then
+      mark_drift "Cinnamon launcher actions differ from the managed entries"
+    fi
   else
+    run_script "$SCRIPT_DIR/cinnamon/launcher-actions.sh"
     run_script "$SCRIPT_DIR/lm-desktop-settings.sh" restore
   fi
 }

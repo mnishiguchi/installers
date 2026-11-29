@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Suspend
+Exec=systemctl suspend
+Icon=system-suspend
+Keywords=suspend;sleep;
+Terminal=false

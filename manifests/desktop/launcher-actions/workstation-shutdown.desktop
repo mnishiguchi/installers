@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Shut Down
+Comment=Shut down the computer
+Exec=cinnamon-session-quit --power-off
+Icon=system-shutdown
+Keywords=shutdown;poweroff;
+Terminal=false

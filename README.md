@@ -23,6 +23,9 @@ cd "$HOME/Projects/installers"
 ./lm-bootstrap.sh --check
 ```
 
+LMDE uses Super+Space for Rofi and includes launcher power actions. See
+[LMDE launcher setup](docs/lmde-launcher.md) for a focused update and checks.
+
 ## Fedora Asahi Remix 45 (ARM64 / KDE)
 
 See [Fedora Asahi workstation](docs/fedora-asahi.md) for the tested target,

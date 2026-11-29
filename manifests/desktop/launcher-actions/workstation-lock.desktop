@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Lock Screen
+Exec=cinnamon-screensaver-command --lock
+Icon=system-lock-screen
+Keywords=lock;
+Terminal=false

@@ -21,6 +21,8 @@ jobs:
         run: ./test/lint.sh
       - name: Test focused Cinnamon keybinding snapshot operations
         run: bash test/lm-desktop-settings-keybindings-test.sh
+      - name: Test Cinnamon launcher actions without executing power commands
+        run: bash test/cinnamon-launcher-actions.sh
 
   macos-bootstrap:
     strategy:

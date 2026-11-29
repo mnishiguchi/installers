@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Restart
+Exec=cinnamon-session-quit --reboot
+Icon=system-reboot
+Keywords=reboot;restart;
+Terminal=false

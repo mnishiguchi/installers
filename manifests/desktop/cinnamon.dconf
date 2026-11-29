@@ -34,12 +34,12 @@ icon-theme='Mint-Y-Sand'
 text-scaling-factor=1.3000000000000003
 
 [desktop/keybindings]
-custom-list=['custom0', 'custom1', 'custom2', '__dummy__']
+custom-list=['custom0', 'custom1', 'custom2']
 
 [desktop/keybindings/custom-keybindings/custom0]
-binding=['<Alt>space', '<Super>space', '<Super>a']
+binding=['<Super>space']
 command='@HOME@/.local/bin/rofi-combi-menu'
-name='Rofi Launcher'
+name='rofi-combi-menu'
 
 [desktop/keybindings/custom-keybindings/custom1]
 binding=['Print']

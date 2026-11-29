@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Log Out
+Exec=cinnamon-session-quit --logout
+Icon=system-log-out
+Keywords=logout;signout;
+Terminal=false
