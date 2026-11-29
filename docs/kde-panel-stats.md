@@ -62,8 +62,8 @@ bash test/kde-panel-stats.sh
 ```
 
 The test uses Node.js for the JavaScript API model and mocked D-Bus calls; Node
-is a test dependency only. The working preview was visually verified on Asahi.
-The repository helper's live adoption, clean-panel creation, placement and
-behavior on other Plasma versions or CPU architectures still require real
-session acceptance. `--check` verifies the managed files and widget keys, not
-sensor accuracy or QML rendering.
+is a test dependency only. The working preview was visually verified on Asahi,
+and the installed face and widget keys passed the live `--check` on the M1 Pro.
+Fresh installation, panel placement, and behavior on other Plasma versions
+or CPU architectures still need live acceptance. Spot-check the readings
+and rendering after applying.

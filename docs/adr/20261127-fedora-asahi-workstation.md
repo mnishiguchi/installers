@@ -16,10 +16,10 @@ configuration. Keep build dependencies and language runtimes opt-in; install
 wxGTK/Mesa development packages before compiling Erlang when Observer support
 is wanted.
 
-Treat KDE Wayland input-method selection, CopyQ global shortcuts, desktop
-shortcuts, default applications, and other GUI preferences as manual setup
-until their settings can be captured and restored safely. Do not restore a
-whole KDE configuration directory or silently overwrite user desktop state.
+Keep desktop settings opt-in. The KDE helpers manage selected Plasma settings,
+including the KWin Fcitx5 entry, and a set of live global shortcuts. Keep the
+Fcitx5 profile, CopyQ setup, and default applications manual. The helpers work
+with individual settings and preserve unrelated KDE state.
 
 On Linux ARM64, Neovim uses the distribution's `clangd` rather than asking Mason
 to install an unsupported binary. The distro package remains a system-level
@@ -30,4 +30,4 @@ responsibility.
 The base restore is reproducible for the tested Asahi KDE environment while
 leaving optional native builds and unverified embedded/container workflows
 explicit. Existing LMDE and macOS bootstraps remain independent. Hardware
-acceptance and KDE shortcut export remain manual follow-up work.
+acceptance and a fresh-session restore remain manual follow-up work.

@@ -1,37 +1,54 @@
 # Fedora Asahi Remix workstation
 
-This guide covers the tested target: **Fedora Asahi Remix 45 KDE on Apple
-Silicon ARM64**. It is not a claim of support for every Fedora edition or
-architecture. The installer checks `ID=fedora-asahi-remix` and `aarch64` before
-changing anything.
+The tested workstation is a **16-inch MacBook Pro (2021, M1 Pro)** running
+**Fedora Asahi Remix 45 KDE Plasma Wayland prerelease** with an aarch64 kernel
+and 16 KiB pages. The bootstrap requires `ID=fedora-asahi-remix` and `aarch64`.
 
 ## Restore the workstation
 
-Run from this checkout as the normal desktop user, not with `sudo`:
+After installing Fedora Asahi Remix and logging in to KDE, make this checkout
+available. On a fresh installation, install Git if needed:
+
+```bash
+sudo dnf install git
+mkdir -p "$HOME/Projects"
+cd "$HOME/Projects"
+git clone https://github.com/mnishiguchi/installers.git
+cd installers
+```
+
+Run the bootstrap as your regular desktop user. The first check reports what
+is missing, so expect a nonzero exit on a fresh system. Log out and back in if
+the login shell changed, then check again:
 
 ```bash
 ./fedora-asahi-bootstrap.sh --check
 ./fedora-asahi-bootstrap.sh
+# After logging back in:
+./fedora-asahi-bootstrap.sh --check
 ```
 
 The default restore installs the verified DNF workstation and KDE integration
 packages, FiraCode Nerd Font, the dotfiles checkout, Mise-managed Yazi/shfmt/
-resvg, and Fish as the login shell. It does not overwrite the user's KDE
-shortcuts, browser choice, terminal choice, or other desktop preferences.
+resvg, and Fish as the login shell. Use `--skip-shell-change` to keep your
+current login shell. KDE preferences, shortcuts, and browser policies are
+separate opt-in steps. Restore personal files and sign in to applications
+separately.
 
 Native build dependencies and language runtimes are separate so that the
 wxWidgets/OpenGL development stack is installed before Erlang is compiled:
 
 ```bash
 ./fedora-asahi-bootstrap.sh --only build,runtimes
+./fedora-asahi-bootstrap.sh --check --only build,runtimes
 ```
 
 `build` installs the native compiler, OpenSSL and Erlang build dependencies,
 including wxGTK and Mesa development packages. `runtimes` installs Erlang/OTP
 28 first, then Elixir 1.19.5 for OTP 28, Node 24, Python 3.12, Ruby, Go, Rust,
-and uv through Mise. If Erlang was compiled before wxGTK development packages
-were installed, rebuild it with `mise install --force erlang@28.5` so the wx
-native driver is built.
+and uv through Mise. If your installed Erlang lacks Observer because wxGTK
+was missing at build time, rebuild that installed OTP release after restoring
+the build packages. For the tested release, use `mise install --force erlang@28.5`.
 
 Useful focused commands:
 
@@ -39,13 +56,13 @@ Useful focused commands:
 ./fedora-asahi-bootstrap.sh --only packages,desktop
 ./fedora-asahi-bootstrap.sh --only fonts
 ./fedora-asahi-bootstrap.sh --only dotfiles,mise
-./fedora-asahi-bootstrap.sh --only build
-./fedora-asahi-bootstrap.sh --check
+./fedora-asahi-bootstrap.sh --only verify
 ```
 
-Set `DOTFILES_DIR` to select a particular existing checkout or clone destination.
-The bootstrap preserves local dotfiles changes and uses the dotfiles installer's
-`--verify` / `--force` contract.
+Set `DOTFILES_DIR` to select an existing checkout or clone destination. The
+bootstrap preserves local changes in the checkout. When managed link targets
+differ, it prints the dotfiles verification output and applies the links with
+the dotfiles installer's conflict backups under `~/.dotfiles-backup/`.
 
 ## Package ownership
 
@@ -63,11 +80,6 @@ this machine before they are added to a managed restore.
 
 ## KDE Wayland setup
 
-### Compact Stats panel monitor (optional)
-
-See [Compact Stats](kde-panel-stats.md) for the compact CPU, per-core, RAM
-and network panel layout, and the standalone installer and verification.
-
 ### Japanese input
 
 Installations include Fcitx5 and Mozc. In KDE System Settings:
@@ -83,7 +95,8 @@ application demonstrates that it needs one.
 
 ### Clipboard history: evaluate Klipper first
 
-KDE already provides Klipper. Follow the [native clipboard evaluation](kde-clipboard-evaluation.md) before deciding whether CopyQ is necessary. The current manifest still installs CopyQ; do not remove it or migrate history automatically.
+KDE provides Klipper. The manifest also installs CopyQ for the existing
+workflow. See the [Klipper evaluation checklist](kde-clipboard-evaluation.md).
 
 ### CopyQ (existing optional workflow)
 
@@ -154,20 +167,19 @@ review the live state with `--check`, resolve conflicts in System Settings and
 rerun. In particular the screenshot shortcut may be unassigned after a failed
 transfer. Do not run concurrent shortcut editors during restore.
 
-The manual D-Bus experiment confirmed all seven owners and preserved alternative
-bindings. The automation has offline tests; verify physical keys and persistence
-after logout/login on real KDE. KRunner and Spectacle are native; Rofi is not
-required.
-
-Ctrl+Alt+L was manually added and physically verified on Fedora Asahi. The
-installer adds this binding to the existing `ksmserver/Lock Session` action,
-preserving current alternatives (normally Super+L and Screensaver). It refuses
-a conflicting owner rather than reassigning the key. Live installer application
-and persistence of this additional binding still need verification.
+All eight bindings passed live `--check` on the configured M1 Pro, including
+Ctrl+Alt+L. The lock shortcut was also physically tested after manual setup.
+After applying on a fresh session, test the physical keys and repeat `--check`
+after logging out and back in.
 
 Fcitx5's input-method profile remains manual (US keyboard, Mozc, Ctrl+Space
 trigger). Do not replace a live daemon's profile file. Browser preferences and
 clipboard/snippet integration remain manual.
+
+### Compact Stats panel monitor (optional)
+
+See [Compact Stats](kde-panel-stats.md) for the optional compact CPU, per-core,
+RAM and network monitor, including preview, install and verification commands.
 
 ## Desktop applications
 
@@ -212,12 +224,13 @@ clangd/Mason behavior, and Erlang/Elixir compilation and smoke tests. Erlang
 crypto/SSL reported OpenSSL 4.0.3. Erlang Observer initialized after wxGTK and
 Mesa development packages were installed; GTK emitted non-fatal state notices.
 
-Still requiring manual acceptance: CopyQ history/shortcut behavior, Japanese
-input in Brave and Neovim, Docker/Compose with PostgreSQL, Nerves firmware and
-fwup, ESP-IDF/OpenOCD/AtomVM, suspend/resume, audio/microphone/camera, USB,
-external displays, battery behavior, and physical shortcut/persistence acceptance. The initial
-Mason `clangd` installation errors stopped after the Linux ARM64 configuration
-was updated; no new Mason error was reported.
+The [final review worklog](worklog/20261129-fedora-asahi-final-review.md) records
+the read-only bootstrap, runtime, KDE and 1Password checks on that machine.
+Application of the complete restore on a fresh installation and logout/login
+acceptance remain pending. CopyQ history and shortcuts, Japanese input in
+Brave and Neovim, container and embedded workflows, suspend/resume, audio,
+microphone, camera, USB, external displays and battery behavior also have
+outstanding checks.
 
 The machine reported one timed-out DrKonqi user service. This is recorded for
 investigation, not automatically disabled or reset by the installer.
