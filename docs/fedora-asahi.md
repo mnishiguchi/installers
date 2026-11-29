@@ -140,6 +140,7 @@ Run as the KDE Wayland desktop user, with Python 3 and `gdbus` available:
 | Ctrl+Alt+Left/Right | Previous/next desktop |
 | Ctrl+Alt+Up | Overview |
 | Ctrl+Alt+Down | Present Windows (all desktops) |
+| Ctrl+Alt+L | Lock Session (matches Cinnamon/LMDE) |
 
 The script discovers existing registered action IDs and key sequences via
 KGlobalAccel, preserves alternative shortcuts and refuses unexpected conflicts
@@ -157,6 +158,12 @@ The manual D-Bus experiment confirmed all seven owners and preserved alternative
 bindings. The automation has offline tests; verify physical keys and persistence
 after logout/login on real KDE. KRunner and Spectacle are native; Rofi is not
 required.
+
+Ctrl+Alt+L was manually added and physically verified on Fedora Asahi. The
+installer adds this binding to the existing `ksmserver/Lock Session` action,
+preserving current alternatives (normally Super+L and Screensaver). It refuses
+a conflicting owner rather than reassigning the key. Live installer application
+and persistence of this additional binding still need verification.
 
 Fcitx5's input-method profile remains manual (US keyboard, Mozc, Ctrl+Space
 trigger). Do not replace a live daemon's profile file. Browser preferences and

@@ -17,6 +17,7 @@ TARGETS = (
     ("Ctrl+Alt+Right", 218103828, "kwin", "Switch to Next Desktop"),
     ("Ctrl+Alt+Up", 218103827, "kwin", "Overview"),
     ("Ctrl+Alt+Down", 218103829, "kwin", "ExposeAll"),
+    ("Ctrl+Alt+L", 201326668, "ksmserver", "Lock Session"),
 )
 SPECTACLE_LAUNCH = ("org.kde.spectacle.desktop", "_launch")
 SCREENSHOT_KEY = 301989971
@@ -108,8 +109,7 @@ def configure(check=False):
     ids = {}
     for component in dict.fromkeys(t[2] for t in TARGETS):
         ids[component] = action_ids(component)
-    required = [(t[2], t[3]) for t in TARGETS] + [SPECTACLE_LAUNCH]
-    for component, action in required:
+    for _, _, component, action in TARGETS:
         if action not in ids[component]:
             raise ShortcutError(
                 f"Action not registered: {component}/{action}. Add it in KDE System Settings > Keyboard > Shortcuts first."
@@ -130,6 +130,8 @@ def configure(check=False):
         transfer = key == SCREENSHOT_KEY and assigned == [SPECTACLE_LAUNCH]
         if assigned and not transfer:
             raise ShortcutError(f"Conflict for {label}: {assigned}; no changes made")
+        if transfer and SPECTACLE_LAUNCH[1] not in ids[SPECTACLE_LAUNCH[0]]:
+            raise ShortcutError(f"Spectacle launch action changed during inspection: {label}")
         pending.append((label, key, target, action, transfer))
         print(f"  [review] {label}: assign {component}/{name}")
     if check:

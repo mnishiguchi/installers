@@ -22,6 +22,7 @@ class FakeAccel:
         self.state[("org.kde.krunner.desktop", "_launch")] = [m.seq(134217760), (1, 2, 0, 0)]
         self.state[("org.kde.spectacle.desktop", "RectangularRegionScreenShot")] = [m.seq(318767113)]
         self.state[("kwin", "Overview")] = [m.seq(268435543)]
+        self.state[("ksmserver", "Lock Session")] = [m.seq(0x010000BA), m.seq(0x1000004C)]
         self.state[("other", "keep")] = [m.seq(123)]
         self.writes = []
 
@@ -59,7 +60,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.run_config(True), 1)
         self.assertEqual(self.fake.writes, [])
         self.assertEqual(self.run_config(), 0)
-        self.assertEqual(len(self.fake.writes), 8)
+        self.assertEqual(len(self.fake.writes), len(m.TARGETS) + 1)
         for _, key, c, a in m.TARGETS:
             self.assertEqual(m.owners(key), [(c, a)])
         self.assertEqual(self.fake.state[m.SPECTACLE_LAUNCH], [m.seq(16777225)])
@@ -73,6 +74,28 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.run_config(), 0)
         self.assertEqual(self.fake.writes, [])
 
+    def test_lock_session_preserves_existing_bindings(self):
+        action = ("ksmserver", "Lock Session")
+        lock_key = 0x04000000 | 0x08000000 | ord("L")
+        original = self.fake.state[action].copy()
+        self.assertEqual(self.run_config(), 0)
+        self.assertEqual(self.fake.state[action], original + [m.seq(lock_key)])
+        self.assertEqual(m.owners(lock_key), [action])
+        self.fake.writes.clear()
+        self.assertEqual(self.run_config(True), 0)
+        self.assertEqual(self.run_config(), 0)
+        self.assertEqual(self.fake.writes, [])
+
+    def test_adopt_manually_configured_lock_session(self):
+        action = ("ksmserver", "Lock Session")
+        lock_key = 0x04000000 | 0x08000000 | ord("L")
+        self.fake.state[action].insert(1, m.seq(lock_key))
+        original = self.fake.state[action].copy()
+        self.assertEqual(self.run_config(), 0)
+        self.assertNotIn(action, self.fake.writes)
+        self.assertEqual(self.fake.state[action], original)
+        self.assertEqual(self.run_config(True), 0)
+
     def test_conflict_before_any_write(self):
         self.fake.state[("other", "keep")] += [m.seq(m.TARGETS[-1][1])]
         with self.assertRaisesRegex(m.ShortcutError, "Conflict"):
@@ -84,6 +107,13 @@ class Tests(unittest.TestCase):
         with self.assertRaisesRegex(m.ShortcutError, "not registered"):
             self.run_config()
         self.assertEqual(self.fake.writes, [])
+
+    def test_screenshot_assignment_without_generic_launch_action(self):
+        del self.fake.state[m.SPECTACLE_LAUNCH]
+        self.assertEqual(self.run_config(), 0)
+        self.assertEqual(m.owners(m.SCREENSHOT_KEY), [
+            ("org.kde.spectacle.desktop", "RectangularRegionScreenShot")])
+        self.assertEqual(self.run_config(True), 0)
 
     def test_parser(self):
         self.assertEqual(m.parse_reply("(@a(ssssssaiai) [],)"), ([],))
